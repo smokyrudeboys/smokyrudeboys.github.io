@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>smoky // independent inference engineer</title>
+<meta name="description" content="Independent ML inference engineer working on AMD MI300X workloads, LLM tooling, and Solana DeFi automation.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg-elev: #111111;
+  --bg-card: #161616;
+  --border: #222222;
+  --border-bright: #333333;
+  --text: #e8e8e8;
+  --text-dim: #888888;
+  --text-faint: #555555;
+  --accent: #ff4444;
+  --accent-dim: #cc3333;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --blue: #60a5fa;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Consolas', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* CRT scanline overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(255, 255, 255, 0.015) 2px,
+    rgba(255, 255, 255, 0.015) 3px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* HEADER */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+}
+.nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 15px;
+}
+.logo .arrow { color: var(--accent); }
+.nav-links {
+  display: flex;
+  gap: 28px;
+  list-style: none;
+  font-size: 13px;
+}
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--text); }
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+}
+
+/* HERO */
+.hero {
+  padding: 80px 0 60px;
+  border-bottom: 1px solid var(--border);
+}
+.terminal-prompt {
+  color: var(--green);
+  font-size: 13px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.terminal-prompt .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--green);
+  animation: blink 1s steps(2) infinite;
+  vertical-align: middle;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-bottom: 24px;
+}
+h1 .accent { color: var(--accent); }
+.hero p.tagline {
+  font-size: 15px;
+  color: var(--text-dim);
+  max-width: 620px;
+  margin-bottom: 32px;
+}
+.tagline strong { color: var(--text); font-weight: 600; }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 32px;
+}
+.stat {
+  background: var(--bg-elev);
+  padding: 18px 16px;
+  text-align: left;
+}
+.stat .num {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.stat .num.accent { color: var(--accent); }
+.stat .num.green { color: var(--green); }
+.stat .label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 4px;
+}
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* SECTION HEADERS */
+section {
+  padding: 60px 0;
+  border-bottom: 1px solid var(--border);
+}
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+.section-num {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.section-title::before {
+  content: '// ';
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+/* PROJECTS */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .projects-grid { grid-template-columns: 1fr; }
+}
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 24px;
+  transition: border-color 0.2s, transform 0.2s;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.project-card:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px);
+}
+.project-card .corner {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 12px;
+  height: 12px;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.project-card:hover .corner { opacity: 1; }
+
+.project-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.project-meta .lang::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.project-meta .lang.js::before { background: #f1e05a; }
+.project-meta .lang.py::before { background: #3572A5; }
+.project-meta .lang.html::before { background: #e34c26; }
+
+.project-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+.project-title .arrow { color: var(--accent); margin-left: 4px; transition: transform 0.2s; }
+.project-card:hover .project-title .arrow { transform: translateX(4px); }
+
+.project-desc {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.55;
+  flex: 1;
+  margin-bottom: 16px;
+}
+.project-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 10px;
+  color: var(--text-dim);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.tag.featured {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  background: rgba(255, 68, 68, 0.05);
+}
+
+/* CAPABILITIES */
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .cap-grid { grid-template-columns: 1fr; }
+}
+.cap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 22px;
+}
+.cap-card h3 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.cap-card ul {
+  list-style: none;
+  padding: 0;
+}
+.cap-card li {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 4px 0;
+  padding-left: 16px;
+  position: relative;
+}
+.cap-card li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--text-faint);
+}
+
+/* TIMELINE / WORK LOG */
+.log-block {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.log-line { display: flex; gap: 16px; }
+.log-date {
+  color: var(--text-faint);
+  flex-shrink: 0;
+  width: 110px;
+  font-variant-numeric: tabular-nums;
+}
+.log-event { color: var(--text-dim); }
+.log-event strong { color: var(--text); font-weight: 600; }
+.log-event .tag-inline {
+  background: var(--bg);
+  color: var(--green);
+  padding: 1px 6px;
+  font-size: 10px;
+  margin-right: 6px;
+  border: 1px solid var(--border-bright);
+}
+
+/* FOOTER */
+footer {
+  padding: 50px 0 30px;
+}
+.contact-row {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.contact-row a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.15s;
+}
+.contact-row a:hover { color: var(--accent); }
+.contact-row a .label { color: var(--text-faint); margin-right: 4px; }
+
+.signature {
+  font-size: 11px;
+  color: var(--text-faint);
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+/* small utilities */
+.mono-block {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 16px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.mono-block .key { color: var(--blue); }
+.mono-block .str { color: var(--green); }
+.mono-block .num-val { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav-row">
+    <div class="logo"><span class="arrow">▸</span> smoky.dev</div>
+    <ul class="nav-links">
+      <li><a href="#work">work</a></li>
+      <li><a href="#capabilities">stack</a></li>
+      <li><a href="#log">log</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="terminal-prompt">
+      ~ $ whoami<span class="cursor"></span>
+    </div>
+    <h1>Independent <span class="accent">inference</span><br>engineer.</h1>
+    <p class="tagline">
+      I build <strong>LLM tooling</strong>, <strong>GPU-accelerated workloads</strong>, and <strong>on-chain automation</strong>.
+      Currently optimizing inference pipelines on <strong>AMD MI300X</strong> and shipping autonomous agents that run unattended for days.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="num accent">5+</div>
+        <div class="label">YR shipping</div>
+      </div>
+      <div class="stat">
+        <div class="num green">MI300X</div>
+        <div class="label">primary GPU</div>
+      </div>
+      <div class="stat">
+        <div class="num">24/7</div>
+        <div class="label">uptime ops</div>
+      </div>
+      <div class="stat">
+        <div class="num">OSS</div>
+        <div class="label">first</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <span class="section-title">featured work</span>
+    </div>
+
+    <div class="projects-grid">
+
+      <a href="https://github.com/smokyrudeboys/mimo-code-review-agent" class="project-card">
+        <div class="corner"></div>
+        <div class="project-meta">
+          <span class="lang js">Node.js</span>
+          <span>·</span>
+          <span>webhook agent</span>
+        </div>
+        <div class="project-title">mimo-code-review-agent <span class="arrow">→</span></div>
+        <div class="project-desc">
+          AI code review agent powered by MiMo V2.5-Pro. Multi-pass analysis (security, performance, bugs, best practices) on every PR. Deployed via GitHub webhook, posts inline comments through GitHub API.
+        </div>
+        <div class="project-tags">
+          <span class="tag featured">featured</span>
+          <span class="tag">LLM</span>
+          <span class="tag">webhooks</span>
+          <span class="tag">github-api</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/smokyrudeboys/mimo-reasoning-arena" class="project-card">
+        <div class="corner"></div>
+        <div class="project-meta">
+          <span class="lang js">Node.js</span>
+          <span>·</span>
+          <span>chain-of-thought</span>
+        </div>
+        <div class="project-title">mimo-reasoning-arena <span class="arrow">→</span></div>
+        <div class="project-desc">
+          Reasoning benchmark platform showcasing MiMo V2.5-Pro chain-of-thought capabilities. Side-by-side comparison runner, AIME-style problem solver, with full thinking traces preserved for audit.
+        </div>
+        <div class="project-tags">
+          <span class="tag">benchmark</span>
+          <span class="tag">CoT</span>
+          <span class="tag">LLM-eval</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/smokyrudeboys/mi300x-llm-bench" class="project-card">
+        <div class="corner"></div>
+        <div class="project-meta">
+          <span class="lang py">Python</span>
+          <span>·</span>
+          <span>ROCm 6</span>
+        </div>
+        <div class="project-title">mi300x-llm-bench <span class="arrow">→</span></div>
+        <div class="project-desc">
+          Inference benchmark suite for AMD Instinct MI300X. Measures throughput, latency P50/P95/P99, and VRAM utilization across vLLM, llama.cpp ROCm, and SGLang on common open-weight models.
+        </div>
+        <div class="project-tags">
+          <span class="tag featured">amd</span>
+          <span class="tag">ROCm</span>
+          <span class="tag">vLLM</span>
+          <span class="tag">benchmark</span>
+        </div>
+      </a>
+
+      <a href="https://github.com/smokyrudeboys/onchain-agent-toolkit" class="project-card">
+        <div class="corner"></div>
+        <div class="project-meta">
+          <span class="lang js">Node.js</span>
+          <span>·</span>
+          <span>Solana RPC</span>
+        </div>
+        <div class="project-title">onchain-agent-toolkit <span class="arrow">→</span></div>
+        <div class="project-desc">
+          Solana on-chain primitives toolkit — bonding curve PDA decoders, holder concentration analyzers, and bundle-cluster detectors. Used to build autonomous agents that read/decide on chain state directly.
+        </div>
+        <div class="project-tags">
+          <span class="tag">solana</span>
+          <span class="tag">helius</span>
+          <span class="tag">on-chain</span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="mono-block">
+<span class="key">$</span> gh repo list smokyrudeboys --limit 10
+<span class="key">smokyrudeboys/mimo-code-review-agent</span>      <span class="str">"AI code review using MiMo V2.5"</span>
+<span class="key">smokyrudeboys/mimo-reasoning-arena</span>        <span class="str">"Reasoning benchmark platform"</span>
+<span class="key">smokyrudeboys/mi300x-llm-bench</span>            <span class="str">"Inference benchmarks on MI300X"</span>
+<span class="key">smokyrudeboys/onchain-agent-toolkit</span>       <span class="str">"Solana on-chain primitives"</span>
+    </div>
+  </section>
+
+  <section id="capabilities">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <span class="section-title">stack &amp; capabilities</span>
+    </div>
+
+    <div class="cap-grid">
+
+      <div class="cap-card">
+        <h3>GPU / INFERENCE</h3>
+        <ul>
+          <li>AMD Instinct MI300X (192GB VRAM)</li>
+          <li>ROCm 6.x toolchain</li>
+          <li>vLLM, SGLang, llama.cpp</li>
+          <li>GGUF quantization &amp; serving</li>
+          <li>Inference latency profiling</li>
+          <li>Multi-GPU sharding</li>
+        </ul>
+      </div>
+
+      <div class="cap-card">
+        <h3>LLM TOOLING</h3>
+        <ul>
+          <li>Agent orchestration (LangGraph, custom)</li>
+          <li>Chain-of-thought routing</li>
+          <li>OpenAI-compat client/server</li>
+          <li>Function calling &amp; structured output</li>
+          <li>Prompt &amp; context engineering</li>
+          <li>Webhook-driven AI agents</li>
+        </ul>
+      </div>
+
+      <div class="cap-card">
+        <h3>BACKEND / OPS</h3>
+        <ul>
+          <li>Node.js 22.x · Python 3.12</li>
+          <li>WebSocket subscriptions at scale</li>
+          <li>SQLite WAL + better-sqlite3</li>
+          <li>Linux VPS &amp; Docker pipelines</li>
+          <li>Autonomous 24/7 process supervision</li>
+          <li>Solana RPC / Helius primitives</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <span class="section-title">recent work log</span>
+    </div>
+
+    <div class="log-block">
+      <div class="log-line">
+        <span class="log-date">2026-05-30</span>
+        <span class="log-event"><span class="tag-inline">deployed</span><strong>MI300X inference pipeline</strong> running on cloud GPU droplet — sustained 99.9% uptime over 4-day burn-in</span>
+      </div>
+      <div class="log-line">
+        <span class="log-date">2026-05-29</span>
+        <span class="log-event"><span class="tag-inline">shipped</span><strong>on-chain bonding curve reader</strong> for sub-second mcap derivation (1 RPC call, 200ms p50)</span>
+      </div>
+      <div class="log-line">
+        <span class="log-date">2026-05-25</span>
+        <span class="log-event"><span class="tag-inline">released</span><strong>mimo-code-review-agent</strong> v1.0 — autonomous PR review on every push</span>
+      </div>
+      <div class="log-line">
+        <span class="log-date">2026-05-19</span>
+        <span class="log-event"><span class="tag-inline">released</span><strong>mimo-reasoning-arena</strong> — interactive reasoning playground with full CoT traces</span>
+      </div>
+      <div class="log-line">
+        <span class="log-date">2026-05-12</span>
+        <span class="log-event"><span class="tag-inline">research</span>profiling vLLM throughput on MI300X for 70B model serving — preparing public bench writeup</span>
+      </div>
+      <div class="log-line">
+        <span class="log-date">2026-04-28</span>
+        <span class="log-event"><span class="tag-inline">project</span>built Solana on-chain agent framework — scanner, analyzer, executor, monitor pipeline</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <span class="section-title">contact</span>
+    </div>
+    <p style="color: var(--text-dim); margin-bottom: 24px; max-width: 580px;">
+      Open to <strong style="color: var(--text);">GPU compute partnerships</strong>, <strong style="color: var(--text);">inference engineering contracts</strong>, and <strong style="color: var(--text);">collaboration on open-weight model tooling</strong>. I respond within 24h.
+    </p>
+    <div class="contact-row">
+      <a href="https://github.com/smokyrudeboys"><span class="label">github:</span>@smokyrudeboys</a>
+      <a href="https://x.com/Camowrb"><span class="label">x:</span>@Camowrb</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="signature">
+      © 2026 smoky · built with vanilla HTML &amp; CSS · last updated 2026-05-30
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
